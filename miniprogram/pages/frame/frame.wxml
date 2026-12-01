@@ -1,0 +1,32 @@
+<view class="wrap">
+  <camera
+    class="cam"
+    device-position="back"
+    flash="off"
+    frame-size="medium"
+    binderror="onCameraError"
+  ></camera>
+
+  <view class="panel">
+    <view class="line">
+      <text class="k">帧尺寸</text><text class="v">{{frameSize || '—'}}</text>
+    </view>
+    <view class="line">
+      <text class="k">实测帧率</text><text class="v">{{fps}} fps</text>
+    </view>
+    <view class="line">
+      <text class="k">单帧平均</text><text class="v">{{avgMs}} ms</text>
+    </view>
+    <view class="line">
+      <text class="k">单帧最慢</text><text class="v">{{maxMs}} ms</text>
+    </view>
+    <view class="line">
+      <text class="k">累计帧数</text><text class="v">{{frames}}</text>
+    </view>
+
+    <view class="verdict" wx:if="{{verdict}}">{{verdict}}</view>
+    <view class="hint">24fps 的每帧预算是 41ms</view>
+
+    <view class="btn" bindtap="toggle">{{running ? '停止' : '开始测量'}}</view>
+  </view>
+</view>

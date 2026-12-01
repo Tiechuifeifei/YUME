@@ -1,0 +1,26 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/shoot/shoot",
+    "pages/gallery/gallery",
+    "pages/moment/moment"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#171512",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "YUME Wedding Camera",
+    "backgroundColor": "#171512"
+  },
+  "permission": {
+    "scope.camera": {
+      "desc": "用于拍摄婚礼照片"
+    },
+    "scope.writePhotosAlbum": {
+      "desc": "用于把成片存到相册"
+    },
+    "scope.record": {
+      "desc": "用于给婚礼照片录制语音留言"
+    }
+  },
+  "sitemapLocation": "sitemap.json"
+}

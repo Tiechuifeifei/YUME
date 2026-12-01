@@ -1,0 +1,56 @@
+<view wx:if="{{!unlocked}}" class="gate">
+  <view class="gate-inner">
+    <view class="brand">YUME</view>
+    <view class="gate-title">欢迎来参加我们的婚礼</view>
+    <view class="gate-sub">输入今天的口令，就可以拍照、留言，也可以看看大家眼里的这一天。</view>
+    <input class="code-input" type="number" maxlength="8" placeholder="婚礼口令" value="{{codeInput}}" bindinput="onCodeInput" confirm-type="done" bindconfirm="unlockWedding" />
+    <view wx:if="{{codeError}}" class="code-error">{{codeError}}</view>
+    <view class="gate-btn" bindtap="unlockWedding">进入婚礼相机</view>
+  </view>
+</view>
+
+<view wx:else class="home">
+  <view class="brand">YUME</view>
+  <view class="title">婚礼相机</view>
+  <view class="sub">拍一张照片，留一句话，把这一刻放进大家共同的相册里。</view>
+
+  <view class="scene-card day" bindtap="chooseOutdoor">
+    <view class="scene-kicker">OUTDOOR</view>
+    <view class="scene-title">室外拍照</view>
+    <view class="scene-desc">自然光 · 清透 · 柔和肤色</view>
+    <view class="arrow">→</view>
+  </view>
+
+  <view class="scene-card night" bindtap="chooseIndoor">
+    <view class="scene-kicker">INDOOR</view>
+    <view class="scene-title">室内拍照</view>
+    <view class="scene-desc">暖光 · 晚宴 · 更柔和的暗部</view>
+    <view class="arrow">→</view>
+  </view>
+
+  <view class="album-card" bindtap="openGallery">
+    <view class="album-head">
+      <view>
+        <view class="album-kicker">SHARED ALBUM</view>
+        <view class="album-title">看看大家刚刚拍了什么</view>
+      </view>
+      <view class="album-arrow">→</view>
+    </view>
+
+    <view wx:if="{{recentLoading}}" class="album-loading">正在打开共享相册…</view>
+    <block wx:elif="{{recentMoments.length}}">
+      <view class="album-count">目前已有 {{recentCount}} 张照片</view>
+      <view class="preview-grid">
+        <view wx:for="{{recentMoments}}" wx:key="_id" class="preview-tile" data-id="{{item._id}}" catchtap="openMoment">
+          <image class="preview-img" src="{{item.displayFileID}}" mode="aspectFill" lazy-load="true"></image>
+          <view wx:if="{{item.hasAudio}}" class="preview-audio">🎙</view>
+        </view>
+      </view>
+      <view class="album-foot">点进去看完整相册</view>
+    </block>
+    <view wx:elif="{{recentError}}" class="album-loading">{{recentError}}</view>
+    <view wx:else class="album-loading">还没有照片，去拍下第一张吧。</view>
+  </view>
+
+  <view class="foot">同一场婚礼，同一个 shared album。</view>
+</view>

@@ -1,0 +1,180 @@
+<view class="stage">
+  <view wx:if="{{phase === 'camera'}}" class="camera-shell">
+    <view class="camera-top-solid">
+      <view class="camera-brand-block">
+        <view class="camera-brand-main">YUME COLOR</view>
+        <view class="camera-brand-sub">{{sceneKey === 'indoor' ? '800' : '400'}} · 36 EXP</view>
+      </view>
+      <view class="camera-scene-btn" bindtap="onChangeScene">{{sceneLabel}} · 换场景</view>
+    </view>
+
+    <view class="camera-window">
+      <camera
+        class="viewfinder-clean"
+        device-position="{{cameraPosition}}"
+        flash="off"
+        resolution="high"
+        mode="normal"
+        binderror="onCameraError"
+      ></camera>
+
+      <view class="guide guide-tl"></view>
+      <view class="guide guide-tr"></view>
+      <view class="guide guide-bl"></view>
+      <view class="guide guide-br"></view>
+      <view class="raw-preview-label">RAW PREVIEW</view>
+
+      <view wx:if="{{capturing}}" class="capturing-clean">
+        <view class="capturing-text">快门中</view>
+      </view>
+    </view>
+
+    <view class="camera-bottom-solid">
+      <view class="bottom-meta">
+        <view class="bottom-meta-label">FILM</view>
+        <view class="bottom-meta-value">{{filmName}}</view>
+      </view>
+
+      <view class="shutter-outer {{capturing ? 'shutter-disabled' : ''}}" bindtap="onShutter">
+        <view class="shutter-inner"></view>
+      </view>
+
+      <view class="flip-solid {{capturing ? 'camera-flip-disabled' : ''}}" bindtap="onFlipCamera">
+        <view class="flip-icon">↻</view>
+        <view class="flip-label">{{cameraPosition === 'back' ? '自拍' : '后置'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{phase === 'developing'}}" class="developing developing-lab">
+    <view class="lab-kicker">YUME COLOR LAB</view>
+    <view class="lab-title">照片正在显影</view>
+    <view class="lab-sub">像刚从显影盘里慢慢浮现出来一样。</view>
+
+    <view class="tray-wrap">
+      <view class="tray-shadow"></view>
+      <view class="tray-liquid"></view>
+      <view class="paper-card rise-card">
+        <image wx:if="{{originalPath}}" class="paper-image" src="{{originalPath}}" mode="aspectFill"></image>
+        <view class="paper-wash"></view>
+      </view>
+    </view>
+
+    <view class="dev-steps">显影液 · 停显液 · 定影液</view>
+    <view class="dev-text">{{filmName}}</view>
+    <view wx:if="{{timeoutHint}}" class="dev-hint">{{timeoutHint}}</view>
+    <view wx:if="{{timeoutHint}}" class="dev-back" bindtap="onRetake">返回重拍</view>
+  </view>
+
+  <view wx:if="{{phase === 'result'}}" class="result">
+    <view class="result-top">
+      <view class="result-label">{{sceneLabel}} · {{filmName}}</view>
+      <view class="result-lab">JUST DEVELOPED</view>
+    </view>
+
+    <view class="print {{revealReady ? 'print-reveal' : ''}}">
+      <image class="shot" src="{{resultPath}}" mode="widthFix"></image>
+      <view class="caption-row">
+        <view class="caption">YUME COLOR LAB · 2026</view>
+        <view class="caption-code">NO. 36</view>
+      </view>
+    </view>
+
+    <view class="result-copy">像一张刚洗出来的胶卷照片。想说什么，都可以留在这里。</view>
+
+    <view class="voice-card">
+      <view class="voice-eyebrow">VOICE NOTE · 最长 20 秒</view>
+      <view wx:if="{{recordError}}" class="voice-error">{{recordError}}</view>
+
+      <view class="phonograph">
+        <view class="vinyl {{recordState === 'recording' || recordState === 'processing' || (recordState === 'recorded' && audioPlaying) ? 'vinyl-spin' : ''}}">
+          <view class="vinyl-ring ring-1"></view>
+          <view class="vinyl-ring ring-2"></view>
+          <view class="vinyl-label">
+            <view class="vinyl-brand">YUME</view>
+            <view class="vinyl-sub">SOUND</view>
+          </view>
+        </view>
+        <view class="tonearm {{recordState === 'recording' || recordState === 'processing' || recordState === 'recorded' ? 'tonearm-on' : ''}}">
+          <view class="arm-line"></view>
+          <view class="needle"></view>
+        </view>
+      </view>
+
+      <view wx:if="{{recordState === 'arming'}}" class="voice-recording voice-arming">
+        <view class="voice-title">准备录音…</view>
+        <view class="voice-sub">正在打开麦克风</view>
+        <view class="arming-dots"><view></view><view></view><view></view></view>
+      </view>
+
+      <view wx:if="{{recordState === 'idle'}}" class="voice-idle">
+        <view class="voice-title">给这一刻留一句话</view>
+        <view class="voice-sub">祝福、起哄、或者你此刻想到的那一句，都可以。</view>
+        <view class="record-main" bindtap="onRecordTap">
+          <view class="record-dot"></view>
+          <view>点一下开始留言</view>
+        </view>
+      </view>
+
+      <view wx:if="{{recordState === 'recording'}}" class="voice-recording">
+        <view class="voice-title">唱片正在记录</view>
+        <view class="record-time">{{recordTimeText}}</view>
+        <view class="record-main recording-stop" bindtap="onRecordTap">
+          <view class="stop-square"></view>
+          <view>点一下结束</view>
+        </view>
+      </view>
+
+      <view wx:if="{{recordState === 'processing'}}" class="voice-recording">
+        <view class="voice-title">正在压制这段声音…</view>
+        <view class="voice-sub">会轻轻变成老留声机那种质感。</view>
+      </view>
+
+      <view wx:if="{{recordState === 'recorded'}}" class="voice-done">
+        <view class="voice-title">这一刻的声音留下来了</view>
+        <view class="voice-sub">{{audioDurationText}} · 已加轻微老式留声机质感</view>
+        <view class="voice-actions">
+          <view class="voice-play" bindtap="onPlayVoice">
+            <view class="play-icon">{{audioPlaying ? 'Ⅱ' : '▶'}}</view>
+            <view>{{audioPlaying ? '暂停' : '听一下'}}</view>
+          </view>
+          <view class="voice-rerecord" bindtap="onReRecord">重录</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="publish-card">
+      <view wx:if="{{uploadState === 'idle' || uploadState === 'error'}}" class="publish-main" bindtap="onPublishMoment">
+        <view class="publish-title">放进 shared album</view>
+        <view class="publish-sub">大家都能看到这张照片{{audioPath ? '，也能听到这段话' : ''}}</view>
+      </view>
+
+      <view wx:if="{{uploadState === 'uploading'}}" class="uploading-card">
+        <view class="upload-line">
+          <view>{{uploadText}}</view><view>{{uploadProgress}}%</view>
+        </view>
+        <view class="upload-track"><view class="upload-fill" style="width:{{uploadProgress}}%;"></view></view>
+      </view>
+
+      <view wx:if="{{uploadState === 'done'}}" class="publish-done" bindtap="onOpenUploadedMoment">
+        <view class="done-mark">✓</view>
+        <view>
+          <view class="publish-title">已经放进 shared album</view>
+          <view class="publish-sub">点这里看看这一刻</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="actions secondary-actions">
+      <view class="btn btn-ghost" bindtap="onRetake">再拍一张</view>
+      <view class="btn btn-ghost" bindtap="onSave">只保存到手机</view>
+    </view>
+  </view>
+
+  <canvas
+    type="2d"
+    id="filmCanvas"
+    class="film-canvas"
+    style="width:{{displayW}}px;height:{{displayH}}px;"
+  ></canvas>
+</view>

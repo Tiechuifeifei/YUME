@@ -1,0 +1,33 @@
+<view class="moment-page">
+  <view wx:if="{{loading}}" class="state">正在打开这一刻…</view>
+  <view wx:elif="{{error}}" class="state error">{{error}}</view>
+
+  <view wx:else class="moment">
+    <view class="photo-card">
+      <image class="photo" src="{{moment.photoFileID}}" mode="widthFix"></image>
+      <view class="caption">YUME · 2026</view>
+    </view>
+
+    <view class="meta">{{moment.scene === 'indoor' ? '室内 · YUME NIGHT' : '室外 · YUME DAY'}}</view>
+
+    <view wx:if="{{moment.audioFileID}}" class="voice" bindtap="onPlayVoice">
+      <view class="mini-vinyl {{audioPlaying ? 'mini-vinyl-spin' : ''}}">
+        <view class="mini-label">Y</view>
+      </view>
+      <view class="voice-copy">
+        <view class="voice-title">{{audioPlaying ? '正在播放这一刻' : '听这一刻的声音'}}</view>
+        <view class="voice-time">{{moment.audioDurationText}}</view>
+      </view>
+      <view class="voice-play-mark">{{audioPlaying ? 'Ⅱ' : '▶'}}</view>
+    </view>
+
+    <view class="actions">
+      <view class="btn ghost" bindtap="onSavePhoto">保存照片</view>
+      <button class="btn share" open-type="share">分享这一刻</button>
+    </view>
+
+    <view wx:if="{{canDelete}}" class="delete-own" bindtap="onDeleteMoment">
+      {{deleting ? '正在删除…' : '删除我上传的这一刻'}}
+    </view>
+  </view>
+</view>

@@ -1,0 +1,39 @@
+<view class="gallery-page">
+  <view class="gallery-head">
+    <view class="eyebrow">YUME · SHARED ALBUM</view>
+    <view class="title">大家眼里的这一天</view>
+    <view class="sub">最新的一张放大一点。带 🎙 的照片，点进去还能听见当时的声音。</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state">正在打开相册…</view>
+
+  <view wx:elif="{{empty}}" class="empty">
+    <view class="empty-mark">✦</view>
+    <view class="empty-title">还没有照片</view>
+    <view class="empty-sub">去拍下第一张吧。</view>
+    <view class="empty-btn" bindtap="goCamera">去拍照</view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+  </view>
+
+  <view wx:else class="grid">
+    <view
+      wx:for="{{moments}}"
+      wx:for-index="idx"
+      wx:key="_id"
+      class="tile {{idx === 0 ? 'tile-hero' : ''}}"
+      data-id="{{item._id}}"
+      bindtap="openMoment"
+    >
+      <image class="tile-img {{idx === 0 ? 'tile-img-hero' : ''}}" src="{{item.displayFileID}}" mode="aspectFill" lazy-load="true"></image>
+      <view class="tile-meta">
+        <view>{{item.scene === 'indoor' ? '室内' : '室外'}} · {{item.timeText}}</view>
+        <view wx:if="{{item.hasAudio}}" class="audio-badge">🎙 有声音</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!empty && hasMore}}" class="more" bindtap="loadMore">
+    {{loadingMore ? '加载中…' : '再看一些'}}
+  </view>
+  <view wx:if="{{error && !empty}}" class="error bottom-error">{{error}}</view>
+</view>
